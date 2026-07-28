@@ -4,6 +4,10 @@ import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Dumbbell } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 function LoginForm() {
   const router = useRouter();
@@ -21,10 +25,7 @@ function LoginForm() {
     setError(null);
 
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
       setError(error.message);
@@ -37,72 +38,65 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center bg-surface px-4">
       <div className="w-full max-w-sm">
-        <div className="flex flex-col items-center mb-8">
-          <div className="w-11 h-11 rounded-lg bg-accent flex items-center justify-center mb-4">
-            <Dumbbell className="w-6 h-6 text-white" strokeWidth={2} />
+        <div className="mb-6 flex items-center justify-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <Dumbbell className="h-4.5 w-4.5" />
           </div>
-          <h1 className="text-xl font-medium text-text-primary">GymFlow</h1>
-          <p className="text-sm text-text-secondary mt-1">Staff sign in</p>
+          <span className="text-lg font-semibold tracking-tight">GymFlow</span>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-surface border border-border rounded-xl p-6 space-y-4"
-        >
-          {notStaffError && (
-            <div className="text-sm bg-danger-soft text-danger rounded-lg px-3 py-2">
-              This account isn&apos;t a staff account. Members use the mobile
-              app instead.
+        <Card className="gap-0 p-6 shadow-none">
+          <h1 className="text-base font-semibold">Sign in to your account</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Staff access only — accounts are created by the gym owner.
+          </p>
+
+          <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+            {notStaffError && (
+              <div className="text-sm bg-destructive/10 text-destructive rounded-md px-3 py-2">
+                This account isn&apos;t a staff account. Members use the mobile app instead.
+              </div>
+            )}
+            {error && (
+              <div className="text-sm bg-destructive/10 text-destructive rounded-md px-3 py-2">
+                {error}
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@gymflow.et"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
             </div>
-          )}
-          {error && (
-            <div className="text-sm bg-danger-soft text-danger rounded-lg px-3 py-2">
-              {error}
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
             </div>
-          )}
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+        </Card>
 
-          <div>
-            <label className="block text-sm text-text-secondary mb-1.5">
-              Email
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-text-primary outline-none focus:border-accent transition-colors"
-              placeholder="you@gymflow.com"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm text-text-secondary mb-1.5">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-text-primary outline-none focus:border-accent transition-colors"
-              placeholder="••••••••"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg py-2.5 transition-colors disabled:opacity-60"
-          >
-            {loading ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
-
-        <p className="text-center text-xs text-text-muted mt-6">
-          Staff accounts are created by the gym owner. Contact them if you
-          need access.
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          Forgot your password? Ask the owner to reset it.
         </p>
       </div>
     </div>

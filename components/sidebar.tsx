@@ -6,22 +6,21 @@ import { createClient } from "@/lib/supabase/client";
 import {
   LayoutDashboard,
   Users,
-  QrCode,
-  Wallet,
+  ScanLine,
+  CreditCard,
   CalendarDays,
-  UserCog,
+  Dumbbell,
   Settings,
   LogOut,
-  Dumbbell,
 } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/members", label: "Members", icon: Users },
-  { href: "/check-in", label: "Check-in", icon: QrCode },
-  { href: "/payments", label: "Payments", icon: Wallet },
+  { href: "/check-in", label: "Check-in", icon: ScanLine },
+  { href: "/payments", label: "Payments", icon: CreditCard },
   { href: "/classes", label: "Classes", icon: CalendarDays },
-  { href: "/trainers", label: "Trainers", icon: UserCog },
+  { href: "/trainers", label: "Trainers", icon: Dumbbell },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -43,55 +42,53 @@ export function Sidebar({
   }
 
   return (
-    <aside className="w-60 shrink-0 border-r border-border bg-surface flex flex-col h-screen sticky top-0">
-      <div className="h-16 flex items-center gap-2.5 px-5 border-b border-border">
-        <div className="w-7 h-7 rounded-md bg-accent flex items-center justify-center">
-          <Dumbbell className="w-4 h-4 text-white" strokeWidth={2} />
+    <aside className="fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-sidebar-border bg-sidebar">
+      <div className="flex h-16 items-center gap-2.5 border-b border-sidebar-border px-5">
+        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+          <Dumbbell className="h-4 w-4" />
         </div>
-        <span className="font-medium text-text-primary text-[15px]">
+        <span className="text-[15px] font-semibold tracking-tight text-sidebar-foreground">
           GymFlow
         </span>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-0.5">
+      <nav className="flex-1 space-y-0.5 p-3">
         {NAV_ITEMS.map((item) => {
-          const isActive =
-            item.href === "/"
-              ? pathname === "/"
-              : pathname.startsWith(item.href);
+          const active =
+            item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
-                isActive
-                  ? "bg-accent-soft text-accent font-medium"
-                  : "text-text-secondary hover:bg-background hover:text-text-primary"
+              className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
+                active
+                  ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground hover:bg-sidebar-accent/50"
               }`}
             >
-              <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               {item.label}
             </Link>
           );
         })}
       </nav>
 
-      <div className="p-3 border-t border-border">
-        <div className="flex items-center gap-2.5 px-3 py-2">
-          <div className="w-7 h-7 rounded-full bg-neutral-soft flex items-center justify-center text-xs font-medium text-text-primary">
+      <div className="border-t border-sidebar-border p-4">
+        <div className="flex items-center gap-2.5 px-1 py-1">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
             {staffName.charAt(0).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm text-text-primary truncate">{staffName}</p>
-            <p className="text-xs text-text-muted capitalize">{role}</p>
+            <p className="text-sm font-medium truncate">{staffName}</p>
+            <p className="text-xs text-muted-foreground capitalize">{role}</p>
           </div>
           <button
             onClick={handleSignOut}
             title="Sign out"
-            className="text-text-muted hover:text-danger transition-colors p-1"
+            className="text-muted-foreground hover:text-destructive transition-colors p-1"
           >
-            <LogOut className="w-4 h-4" strokeWidth={1.75} />
+            <LogOut className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
       </div>

@@ -1,10 +1,21 @@
-export default function Page() {
+import { createClient } from "@/lib/supabase/server";
+import { SettingsView } from "./settings-view";
+
+export default async function SettingsPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  const [{ data: plans }, { data: staff }, { data: currentProfile }] = await Promise.all([
+    supabase.from("membership_plans").select("id, name, price, duration_days, is_active").order("price"),
+    supabase.from("profiles").select("id, full_name, role").in("role", ["owner", "staff"]),
+    supabase.from("profiles").select("role").eq("id", user!.id).single(),
+  ]);
+
   return (
-    <div>
-      <h1 className="text-xl font-medium text-text-primary">Settings</h1>
-      <p className="text-sm text-text-secondary mt-1">
-        Coming up next — we'll build this together in our next session.
-      </p>
-    </div>
+    <SettingsView
+      initialPlans={plans ?? []}
+      initialStaff={staff ?? []}
+      isOwner={currentProfile?.role === "owner"}
+    />
   );
 }
