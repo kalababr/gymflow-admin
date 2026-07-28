@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F7F8FA;
+  --surface: #FFFFFF;
+  --border: #E4E7EB;
+  --border-strong: #D0D5DB;
+  --text-primary: #12181A;
+  --text-secondary: #5B6570;
+  --text-muted: #8B94A0;
+
+  --accent: #0D7A67;
+  --accent-hover: #0A6455;
+  --accent-soft: #E3F2EF;
+
+  --success: #1D9E75;
+  --success-soft: #E1F5EE;
+  --warning: #BA7517;
+  --warning-soft: #FAEEDA;
+  --danger: #C0392E;
+  --danger-soft: #FBEAE8;
+  --neutral: #5F5E5A;
+  --neutral-soft: #F1EFE8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0D1113;
+    --surface: #141A1C;
+    --border: #232B2D;
+    --border-strong: #303A3C;
+    --text-primary: #EDEFF0;
+    --text-secondary: #9AA3AB;
+    --text-muted: #6B747C;
+
+    --accent: #2DBF9E;
+    --accent-hover: #4ED4B3;
+    --accent-soft: #10302A;
+
+    --success: #3FBE8E;
+    --success-soft: #0F2E22;
+    --warning: #E0A83D;
+    --warning-soft: #332408;
+    --danger: #E36257;
+    --danger-soft: #331714;
+    --neutral: #9A988E;
+    --neutral-soft: #23221C;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+* {
+  border-color: var(--border);
+}
