@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,18 +23,21 @@ const initials = (name: string) =>
   name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
 
 type Plan = { id: string; name: string; price: number; duration_days: number; is_active: boolean };
-type Staff = { id: string; full_name: string; role: string };
+type Staff = { id: string; full_name: string; role: string; is_active: boolean };
 
 export function SettingsView({
-  initialPlans, initialStaff, isOwner,
+  initialPlans, initialStaff, isOwner, currentUserId,
 }: {
   initialPlans: Plan[];
   initialStaff: Staff[];
   isOwner: boolean;
+  currentUserId: string;
 }) {
   const router = useRouter();
   const [planOpen, setPlanOpen] = useState(false);
+  const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [busyStaffId, setBusyStaffId] = useState<string | null>(null);
 
   async function toggleActive(id: string, value: boolean) {
     await fetch(`/api/plans/${id}`, {
@@ -42,6 +45,17 @@ export function SettingsView({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isActive: value }),
     });
+    router.refresh();
+  }
+
+  async function toggleStaffActive(id: string, value: boolean) {
+    setBusyStaffId(id);
+    await fetch(`/api/profiles/${id}/deactivate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: value }),
+    });
+    setBusyStaffId(null);
     router.refresh();
   }
 
@@ -70,6 +84,7 @@ export function SettingsView({
                 <TableHead>Price</TableHead>
                 <TableHead>Duration</TableHead>
                 <TableHead>Active</TableHead>
+                <TableHead className="text-right">Edit</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -81,11 +96,14 @@ export function SettingsView({
                   <TableCell>
                     <Switch checked={p.is_active} onCheckedChange={(v) => toggleActive(p.id, v)} />
                   </TableCell>
+                  <TableCell className="text-right">
+                    <Button size="sm" variant="ghost" onClick={() => setEditingPlan(p)}>Edit</Button>
+                  </TableCell>
                 </TableRow>
               ))}
               {initialPlans.length === 0 && (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={4} className="py-8 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
                     No plans yet.
                   </TableCell>
                 </TableRow>
@@ -116,24 +134,54 @@ export function SettingsView({
                 <Badge variant={s.role === "owner" ? "default" : "secondary"} className="capitalize">
                   {s.role}
                 </Badge>
+                {!s.is_active && <Badge variant="destructive">Deactivated</Badge>}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={!isOwner || s.role === "owner" || s.id === currentUserId || busyStaffId === s.id}
+                  onClick={() => toggleStaffActive(s.id, !s.is_active)}
+                >
+                  {busyStaffId === s.id ? "Working…" : s.is_active ? "Deactivate" : "Reactivate"}
+                </Button>
               </li>
             ))}
           </ul>
         </Card>
       </div>
 
-      <AddPlanDialog open={planOpen} onOpenChange={setPlanOpen} onCreated={() => router.refresh()} />
+      <PlanDialog
+        open={planOpen || !!editingPlan}
+        onOpenChange={(o) => { if (!o) { setPlanOpen(false); setEditingPlan(null); } }}
+        plan={editingPlan}
+        onSaved={() => { setEditingPlan(null); setPlanOpen(false); router.refresh(); }}
+      />
       <InviteStaffDialog open={inviteOpen} onOpenChange={setInviteOpen} onCreated={() => router.refresh()} />
     </div>
   );
 }
 
-function AddPlanDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (o: boolean) => void; onCreated: () => void }) {
+function PlanDialog({
+  open, onOpenChange, plan, onSaved,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  plan: Plan | null;
+  onSaved: () => void;
+}) {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [duration, setDuration] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setName(plan?.name ?? "");
+      setPrice(plan ? String(plan.price) : "");
+      setDuration(plan ? String(plan.duration_days) : "");
+      setError(null);
+    }
+  }, [open, plan]);
 
   async function handleSave() {
     if (!name || !price || !duration) {
@@ -142,10 +190,15 @@ function AddPlanDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpe
     }
     setLoading(true);
     setError(null);
-    const res = await fetch("/api/plans", {
-      method: "POST",
+
+    const url = plan ? `/api/plans/${plan.id}` : "/api/plans";
+    const method = plan ? "PATCH" : "POST";
+    const body = { name, price: Number(price), durationDays: Number(duration) };
+
+    const res = await fetch(url, {
+      method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, price: Number(price), durationDays: Number(duration) }),
+      body: JSON.stringify(body),
     });
     setLoading(false);
     if (!res.ok) {
@@ -153,17 +206,17 @@ function AddPlanDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpe
       setError(data.error ?? "Something went wrong");
       return;
     }
-    setName(""); setPrice(""); setDuration("");
-    onOpenChange(false);
-    onCreated();
+    onSaved();
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add membership plan</DialogTitle>
-          <DialogDescription>Define a new plan available to members.</DialogDescription>
+          <DialogTitle>{plan ? "Edit plan" : "Add membership plan"}</DialogTitle>
+          <DialogDescription>
+            {plan ? "Update this plan's pricing and duration." : "Define a new plan available to members."}
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           {error && <div className="text-sm bg-destructive/10 text-destructive rounded-md px-3 py-2">{error}</div>}

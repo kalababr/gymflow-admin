@@ -7,7 +7,7 @@ export default async function SettingsPage() {
 
   const [{ data: plans }, { data: staff }, { data: currentProfile }] = await Promise.all([
     supabase.from("membership_plans").select("id, name, price, duration_days, is_active").order("price"),
-    supabase.from("profiles").select("id, full_name, role").in("role", ["owner", "staff"]),
+    supabase.from("profiles").select("id, full_name, role, is_active").in("role", ["owner", "staff"]),
     supabase.from("profiles").select("role").eq("id", user!.id).single(),
   ]);
 
@@ -16,6 +16,7 @@ export default async function SettingsPage() {
       initialPlans={plans ?? []}
       initialStaff={staff ?? []}
       isOwner={currentProfile?.role === "owner"}
+      currentUserId={user!.id}
     />
   );
 }

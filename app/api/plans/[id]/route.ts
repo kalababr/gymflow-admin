@@ -10,11 +10,21 @@ export async function PATCH(
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
   const { id } = await params;
-  const { isActive } = await request.json();
+  const body = await request.json();
+
+  const updates: Record<string, unknown> = {};
+  if (body.isActive !== undefined) updates.is_active = body.isActive;
+  if (body.name !== undefined) updates.name = body.name;
+  if (body.price !== undefined) updates.price = body.price;
+  if (body.durationDays !== undefined) updates.duration_days = body.durationDays;
+
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ error: "No fields to update" }, { status: 400 });
+  }
 
   const { error } = await supabase
     .from("membership_plans")
-    .update({ is_active: isActive })
+    .update(updates)
     .eq("id", id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

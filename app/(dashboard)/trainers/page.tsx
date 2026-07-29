@@ -6,7 +6,7 @@ export default async function TrainersPage() {
 
   const { data: trainers } = await supabase
     .from("profiles")
-    .select("id, full_name, phone, trainer_details(specialties)")
+    .select("id, full_name, phone, is_active, trainer_details(specialties)")
     .eq("role", "trainer");
 
   const withClassCounts = await Promise.all(
@@ -24,6 +24,7 @@ export default async function TrainersPage() {
         id: t.id,
         name: t.full_name,
         phone: t.phone,
+        isActive: t.is_active,
         specialties: specialties ?? [],
         classes: count ?? 0,
       };

@@ -22,7 +22,8 @@ export default async function ClassesPage() {
     supabase
       .from("profiles")
       .select("id, full_name")
-      .eq("role", "trainer"),
+      .eq("role", "trainer")
+      .eq("is_active", true),
   ]);
 
   const withCounts = await Promise.all(

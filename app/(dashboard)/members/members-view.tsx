@@ -176,17 +176,17 @@ export function MembersView({
       <AddMemberDialog open={addOpen} onOpenChange={setAddOpen} plans={plans} onCreated={() => router.refresh()} />
 
       <Sheet open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+        <SheetContent className="w-full overflow-y-auto overflow-x-hidden sm:max-w-xl">
           {selected && (
             <>
               <SheetHeader>
-                <SheetTitle className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
+                <SheetTitle className="flex items-center gap-3 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
                     {initials(selected.full_name)}
                   </span>
-                  <span>
-                    <span className="block text-base">{selected.full_name}</span>
-                    <span className="block text-xs font-normal text-muted-foreground">
+                  <span className="min-w-0">
+                    <span className="block truncate text-base">{selected.full_name}</span>
+                    <span className="block truncate text-xs font-normal text-muted-foreground">
                       {selected.phone ?? "No phone on file"}
                     </span>
                   </span>
@@ -214,7 +214,7 @@ export function MembersView({
                   </TabsContent>
 
                   <TabsContent value="payments" className="mt-4">
-                    <div className="overflow-hidden rounded-md border border-border">
+                    <div className="w-full overflow-x-auto rounded-md border border-border">
                       <Table>
                         <TableHeader>
                           <TableRow className="hover:bg-transparent">
@@ -248,7 +248,7 @@ export function MembersView({
                   </TabsContent>
 
                   <TabsContent value="attendance" className="mt-4">
-                    <div className="overflow-hidden rounded-md border border-border">
+                    <div className="w-full overflow-x-auto rounded-md border border-border">
                       <Table>
                         <TableHeader>
                           <TableRow className="hover:bg-transparent">

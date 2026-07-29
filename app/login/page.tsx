@@ -13,6 +13,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const notStaffError = searchParams.get("error") === "not_staff";
+  const deactivatedError = searchParams.get("error") === "deactivated";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,6 +58,11 @@ function LoginForm() {
             {notStaffError && (
               <div className="text-sm bg-destructive/10 text-destructive rounded-md px-3 py-2">
                 This account isn&apos;t a staff account. Members use the mobile app instead.
+              </div>
+            )}
+            {deactivatedError && (
+              <div className="text-sm bg-destructive/10 text-destructive rounded-md px-3 py-2">
+                This account has been deactivated. Contact the gym owner.
               </div>
             )}
             {error && (

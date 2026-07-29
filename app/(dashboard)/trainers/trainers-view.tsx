@@ -15,18 +15,37 @@ import { Label } from "@/components/ui/label";
 const initials = (name: string) =>
   name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
 
-type Trainer = { id: string; name: string; phone: string | null; specialties: string[]; classes: number };
+type Trainer = {
+  id: string;
+  name: string;
+  phone: string | null;
+  isActive: boolean;
+  specialties: string[];
+  classes: number;
+};
 
 export function TrainersView({ initialTrainers }: { initialTrainers: Trainer[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  async function toggleActive(id: string, value: boolean) {
+    setBusyId(id);
+    await fetch(`/api/trainers/${id}/deactivate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: value }),
+    });
+    setBusyId(null);
+    router.refresh();
+  }
 
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Trainers</h1>
-          <p className="text-sm text-muted-foreground">{initialTrainers.length} active trainers</p>
+          <p className="text-sm text-muted-foreground">{initialTrainers.length} trainers on record</p>
         </div>
         <Button size="sm" onClick={() => setOpen(true)}>
           <Plus className="h-4 w-4" /> Add Trainer
@@ -36,14 +55,17 @@ export function TrainersView({ initialTrainers }: { initialTrainers: Trainer[] }
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {initialTrainers.map((t) => (
           <Card key={t.id} className="gap-0 p-5 shadow-none transition-colors hover:border-primary/30">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
-                {initials(t.name)}
-              </span>
-              <div>
-                <div className="text-sm font-semibold">{t.name}</div>
-                <div className="text-xs text-muted-foreground">{t.classes} assigned classes</div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
+                  {initials(t.name)}
+                </span>
+                <div>
+                  <div className="text-sm font-semibold">{t.name}</div>
+                  <div className="text-xs text-muted-foreground">{t.classes} assigned classes</div>
+                </div>
               </div>
+              {!t.isActive && <Badge variant="destructive">Inactive</Badge>}
             </div>
 
             <div className="mt-4 flex flex-wrap gap-1.5">
@@ -55,10 +77,18 @@ export function TrainersView({ initialTrainers }: { initialTrainers: Trainer[] }
               )}
             </div>
 
-            <div className="mt-4 space-y-1.5 border-t border-border pt-4 text-xs text-muted-foreground">
+            <div className="mt-4 flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
                 <Phone className="h-3.5 w-3.5" strokeWidth={1.75} /> {t.phone ?? "No phone on file"}
               </div>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busyId === t.id}
+                onClick={() => toggleActive(t.id, !t.isActive)}
+              >
+                {busyId === t.id ? "Working…" : t.isActive ? "Deactivate" : "Reactivate"}
+              </Button>
             </div>
           </Card>
         ))}
