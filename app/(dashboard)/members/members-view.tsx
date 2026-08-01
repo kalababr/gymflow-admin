@@ -45,6 +45,8 @@ type MemberRow = {
   full_name: string;
   phone: string | null;
   created_at: string;
+  telegram_id: number | null;
+  telegram_link_code: string | null;
   memberships: MembershipRaw[];
 };
 
@@ -211,6 +213,7 @@ export function MembersView({
                     <Row label="Joined" value={new Date(selected.created_at).toLocaleDateString()} />
                     <Row label="Expires" value={selectedMembership?.end_date ?? "—"} />
                     <Row label="Days left" value={daysLeft !== null ? (daysLeft > 0 ? `${daysLeft} days` : "Expired") : "—"} />
+                    <TelegramLinkRow member={selected} />
                   </TabsContent>
 
                   <TabsContent value="payments" className="mt-4">
@@ -295,6 +298,25 @@ function Row({ label, value, children }: { label: string; value?: string; childr
       <span className="font-medium">{children ?? value}</span>
     </div>
   );
+}
+
+function TelegramLinkRow({ member }: { member: MemberRow }) {
+  if(member.telegram_id) {
+    return (
+      <div className="flex items-center justify-between rounded-md border border-border px-4 py-3 text-sm">
+        <span className="text-muted-foreground">Telegram</span>
+        <Badge variant="default">Linked</Badge>
+      </div>
+    );
+  }
+    return (
+      <div className="flex items-center justify-between rounded-md border border-border px-4 py-3 text-sm">
+        <span className="text-muted-foreground">Telegram</span>
+        <code className="rounded-md bg-muted px-2 py-1 text-xs font-medium">
+          {member.telegram_link_code ?? "—"}
+        </code>
+      </div>
+    );
 }
 
 function AddMemberDialog({

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { QrCode, Search, CheckCircle2 } from "lucide-react";
+import { QrCode, Search, CheckCircle2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,7 +37,8 @@ export function CheckInView({
   const [scanning, setScanning] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
-  const [checkingInId, setCheckingInId] = useState<string | null>(null);
+  const [scannedMember, setScannedMember] = useState<SearchResult | null>(null);
+  const [checkingIn, setCheckingIn] = useState(false);
   const [recent, setRecent] = useState(initialRecent);
   const [scanError, setScanError] = useState<string | null>(null);
 
@@ -78,32 +79,35 @@ export function CheckInView({
       return;
     }
     const membership = data.profile.memberships?.[0];
-    setResults([
-      {
-        id: data.profile.id,
-        full_name: data.profile.full_name,
-        phone: data.profile.phone,
-        status: membership?.status ?? "inactive",
-      },
-    ]);
+    setScannedMember({
+      id: data.profile.id,
+      full_name: data.profile.full_name,
+      phone: data.profile.phone,
+      status: membership?.status ?? "inactive",
+    });
   }
 
-  async function checkIn(member: SearchResult) {
-    setCheckingInId(member.id);
+  async function checkIn(member: SearchResult, fromScan: boolean) {
+    setCheckingIn(true);
     const res = await fetch("/api/checkin/confirm", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ memberId: member.id }),
     });
-    setCheckingInId(null);
+    setCheckingIn(false);
     if (!res.ok) return;
 
     setRecent([
       { id: crypto.randomUUID(), name: member.full_name, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) },
       ...recent,
     ].slice(0, 8));
-    setResults((r) => r.filter((m) => m.id !== member.id));
-    setQuery("");
+
+    if (fromScan) {
+      setScannedMember(null);
+    } else {
+      setResults((r) => r.filter((m) => m.id !== member.id));
+      setQuery("");
+    }
   }
 
   return (
@@ -169,10 +173,10 @@ export function CheckInView({
                     <Badge variant={statusVariant[m.status] ?? "secondary"}>{m.status}</Badge>
                     <Button
                       size="sm"
-                      disabled={m.status !== "active" || checkingInId === m.id}
-                      onClick={() => checkIn(m)}
+                      disabled={m.status !== "active" || checkingIn}
+                      onClick={() => checkIn(m, false)}
                     >
-                      {checkingInId === m.id ? "Checking in…" : "Check in"}
+                      Check in
                     </Button>
                   </li>
                 ))}
@@ -205,6 +209,49 @@ export function CheckInView({
           </ul>
         </Card>
       </div>
+
+      {scannedMember && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 text-center shadow-lg">
+            <button
+              onClick={() => setScannedMember(null)}
+              className="absolute right-4 top-4 text-muted-foreground hover:text-foreground"
+              style={{ position: "absolute" }}
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent text-lg font-semibold text-accent-foreground">
+              {initials(scannedMember.full_name)}
+            </span>
+            <h2 className="mt-3 text-lg font-semibold">{scannedMember.full_name}</h2>
+            <p className="text-sm text-muted-foreground">{scannedMember.phone ?? "No phone on file"}</p>
+            <div className="mt-3 flex justify-center">
+              <Badge variant={statusVariant[scannedMember.status] ?? "secondary"}>
+                {scannedMember.status}
+              </Badge>
+            </div>
+
+            {scannedMember.status !== "active" && (
+              <p className="mt-3 text-sm text-warning-foreground">
+                Heads up — this member&apos;s status isn&apos;t active. Confirm with them before letting them in.
+              </p>
+            )}
+
+            <div className="mt-5 flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setScannedMember(null)}>
+                Cancel
+              </Button>
+              <Button
+                className="flex-1"
+                disabled={checkingIn}
+                onClick={() => checkIn(scannedMember, true)}
+              >
+                {checkingIn ? "Checking in…" : "Confirm check-in"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -7,7 +7,7 @@ export default async function MembersPage() {
   const { data: members } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, phone, created_at, memberships(status, end_date, start_date, membership_plans(name))"
+      "id, full_name, phone, created_at, telegram_id, telegram_link_code, memberships(status, end_date, start_date, membership_plans(name))"
     )
     .eq("role", "member")
     .order("created_at", { ascending: false });
